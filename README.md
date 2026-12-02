@@ -11,33 +11,47 @@ native async operation, no heap allocation, no `unsafe`, and support for shared 
 
 ---
 
-## Version 0.3.0
+## Version 0.4.0 — breaking changes
 
-- Added RP2350 RISC-V/Hazard3 backend support.
-- Embassy dependencies are now selected through explicit upstream or RISC-V features.
-- Added an explicit Embassy time backend and sync backend for each supported architecture.
+**RISC-V (Hazard3 Async) is now the default backend.** ARM/Cortex-M with Embassy is opt-in.
+
+- The feature names changed: `time-upstream` / `sync-upstream` are now `time-arm` / `sync-arm`.
+- A new `arm` feature enables `time-arm` + `sync-arm`; a new `riscv` feature enables `time-riscv` + `sync-riscv`.
+- `default` is now `["riscv"]` (it used to be the upstream Embassy backend). **ARM users must now pass `default-features = false, features = ["arm"]`.**
+- RISC-V targets use the [Hazard3 Async](https://crates.io/crates/hazard3-time) crates, `hazard3-time` 0.5, `hazard3-time-driver` 0.3 and `hazard3-sync` 0.3, instead of the previous 0.1 versions.
+- The time and sync backends of each architecture are mutually exclusive (`compile_error!` if both are enabled).
+- The public driver API (`Bmp280`, `Bmp280Config`, `BMP280_SIGNAL`, ...) is unchanged.
+
+### Migrating from 0.3
+
+| 0.3 | 0.4 |
+|-----|-----|
+| `Hazard3-bmp280 = "0.3"` (ARM, default features) | `Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }` |
+| `features = ["time-riscv", "sync-riscv"]` | `features = ["riscv"]` (default) or keep the explicit features |
+| `time-upstream` / `sync-upstream` | `time-arm` / `sync-arm` (or `arm`) |
+| `hazard3-sync = "0.1"`, `hazard3-time = "0.1"`, `hazard3-time-driver = "0.1"` | `0.3`, `0.5`, `0.3` |
 
 ### Dependencies
 
-For ARM/Cortex-M targets:
+For RISC-V targets (Hazard3 Async, default):
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = "0.3"
+Hazard3-bmp280 = "0.4"
+embedded-hal-async = "1.0"
+hazard3-sync = "0.3"
+hazard3-time = "0.5"
+hazard3-time-driver = "0.3"
+```
+
+For ARM/Cortex-M targets (Embassy):
+
+```toml
+[dependencies]
+Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }
 embedded-hal-async = "1.0"
 embassy-sync = "0.8"
 embassy-time = "0.5"
-```
-
-For the RP2350 RISC-V/Hazard3 target:
-
-```toml
-[dependencies]
-Hazard3-bmp280 = { version = "0.3", default-features = false, features = ["time-riscv", "sync-riscv"] }
-embedded-hal-async = "1.0"
-hazard3-sync = "0.1"
-hazard3-time = "0.1"
-hazard3-time-driver = "0.1"
 ```
 
 ---
@@ -52,47 +66,38 @@ hazard3-time-driver = "0.1"
 - Typed error handling with `Bmp280Error<E>`
 - Compatible with `embassy-embedded-hal` shared I2C buses
 - Optional `float` feature for `f32` conversions
-- ARM/Cortex-M and RP2350 RISC-V/Hazard3 Embassy backends
+- RISC-V (Hazard3 Async, including RP2350) and ARM/Cortex-M (Embassy) backends
 
 ---
 
 ## Installation
 
-### ARM/Cortex-M
+### RISC-V / Hazard3 Async (default)
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = "0.3"
-embassy-sync = "0.8"
-embassy-time = "0.5"
+Hazard3-bmp280 = "0.4"
+hazard3-sync = "0.3"
+hazard3-time = "0.5"
+hazard3-time-driver = "0.3"
 embedded-hal-async = "1.0"
 ```
 
-### RP2350 RISC-V/Hazard3
+### ARM/Cortex-M (Embassy)
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = { version = "0.3", default-features = false, features = ["time-riscv", "sync-riscv"] }
-hazard3-sync = "0.1"
-hazard3-time = "0.1"
-hazard3-time-driver = "0.1"
+Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }
+embassy-sync = "0.8"
+embassy-time = "0.5"
 embedded-hal-async = "1.0"
 ```
 
 To enable `f32` conversion methods:
 
 ```toml
-Hazard3-bmp280 = { version = "0.3", features = ["float"] }
-```
-
-For RISC-V with floating-point conversions:
-
-```toml
-Hazard3-bmp280 = {
-    version = "0.3",
-    default-features = false,
-    features = ["time-riscv", "sync-riscv", "float"]
-}
+Hazard3-bmp280 = { version = "0.4", features = ["float"] }          # RISC-V
+Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm", "float"] }  # ARM
 ```
 
 ---
@@ -306,19 +311,19 @@ Hazard3-bmp280/
 
 ## Build targets
 
-RISC-V RP2350:
+RISC-V (default features):
 
 ```sh
-cargo check \
-  --target riscv32imac-unknown-none-elf \
-  --no-default-features \
-  --features time-riscv,sync-riscv
+cargo check --target riscv32imac-unknown-none-elf
 ```
 
 ARM Cortex-M:
 
 ```sh
-cargo check --target thumbv7em-none-eabihf
+cargo check \
+  --target thumbv7em-none-eabihf \
+  --no-default-features \
+  --features arm
 ```
 
 ## 🛡️ License

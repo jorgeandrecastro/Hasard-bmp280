@@ -28,27 +28,29 @@
 // EMBASSY TIME BACKEND SELECTION
 // ============================================================
 
-// RISC-V: expose embassy-time-riscv under the standard crate name.
+#[cfg(all(feature = "time-riscv", feature = "time-arm"))]
+compile_error!("Features \"time-riscv\" and \"time-arm\" are mutually exclusive.");
+
+#[cfg(all(feature = "sync-riscv", feature = "sync-arm"))]
+compile_error!("Features \"sync-riscv\" and \"sync-arm\" are mutually exclusive.");
+
 #[cfg(feature = "time-riscv")]
-extern crate embassy_time_riscv as embassy_time;
+extern crate hazard3_time;
 
-// Prevent selecting both backends simultaneously.
-#[cfg(all(feature = "time-upstream", feature = "time-riscv"))]
-compile_error!(
-    "Features \"time-upstream\" and \"time-riscv\" are mutually exclusive."
-);
+#[cfg(feature = "time-riscv")]
+use hazard3_time::Timer;
 
-// Require exactly one backend.
-#[cfg(not(any(feature = "time-upstream", feature = "time-riscv")))]
-compile_error!(
-    "Select one Embassy time backend: \"time-upstream\" or \"time-riscv\"."
-);
+#[cfg(feature = "time-arm")]
+extern crate embassy_time;
 
-#[cfg(feature = "sync-upstream")]
-extern crate embassy_sync;
+#[cfg(feature = "time-arm")]
+use embassy_time::Timer;
 
 #[cfg(feature = "sync-riscv")]
-extern crate embassy_sync_riscv as embassy_sync;
+extern crate hazard3_sync as embassy_sync;
+
+#[cfg(feature = "sync-arm")]
+extern crate embassy_sync;
 
 pub mod calibration;
 pub mod error;
@@ -57,7 +59,6 @@ pub mod signals;
 use calibration::CalibrationData;
 pub use error::Bmp280Error;
 
-use embassy_time::Timer;
 use embedded_hal_async::i2c::I2c;
 
 // Registers

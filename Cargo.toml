@@ -1,12 +1,11 @@
 
 # Copyright (C) 2026 Jorge Andre Castro
-
 [package]
 edition       = "2024"
 name          = "Hazard3-bmp280"
-version       = "0.3.0"
+version       = "0.4.0"
 authors       = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
-description   = "Async no_std driver for the BMP280 pressure and temperature sensor, based on Hazard3 project."
+description   = "Async no_std BMP280 driver for ARM Cortex-M with Embassy and RISC-V with the Hazard3 Async project."
 documentation = "https://docs.rs/Hazard3-bmp280"
 readme        = "README.md"
 keywords      = ["Hazard3", "bmp280", "pressure", "no-std", "embedded"]
@@ -26,16 +25,19 @@ name = "Hazard3_bmp280"
 path = "src/lib.rs"
 
 [features]
-# ARM / Cortex-M: official Embassy backend
-default = ["time-upstream", "sync-upstream"]
-time-upstream = ["dep:embassy-time"]
-sync-upstream = ["dep:embassy-sync"]
+default = ["riscv"]
 
-# RP2350 Hazard3 RISC-V: custom Embassy fork
+# Support RISC-V (fork Hazard3)
+riscv = ["time-riscv", "sync-riscv"]
 time-riscv = ["dep:hazard3-time", "dep:hazard3-time-driver"]
 sync-riscv = ["dep:hazard3-sync"]
 
-# Optional f32 conversion methods
+# Support ARM (Embassy)
+arm = ["time-arm", "sync-arm"]
+time-arm = ["dep:embassy-time"]
+sync-arm = ["dep:embassy-sync"]
+
+# Méthodes de conversion f32 optionnelles
 float = []
 
 [dependencies]
@@ -49,13 +51,13 @@ embassy-time = {
 
 hazard3-time= {
     package = "hazard3-time",
-    version = "0.1",
+    version = "0.5",
     optional = true,
     default-features = false
 }
 
 hazard3-time-driver= {
-    version = "0.1",
+    version = "0.3",
     optional = true,
     default-features = false
 }
@@ -68,7 +70,7 @@ embassy-sync = {
 
 hazard3-sync= {
     package = "hazard3-sync",
-    version = "0.1",
+    version = "0.3",
     optional = true,
     default-features = false
 }
