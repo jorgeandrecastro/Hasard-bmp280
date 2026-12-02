@@ -11,7 +11,7 @@ native async operation, no heap allocation, no `unsafe`, and support for shared 
 
 ---
 
-## Version 0.4.0 — breaking changes
+## Version 0.4.0 breaking changes
 
 **RISC-V (Hazard3 Async) is now the default backend.** ARM/Cortex-M with Embassy is opt-in.
 
@@ -22,14 +22,6 @@ native async operation, no heap allocation, no `unsafe`, and support for shared 
 - The time and sync backends of each architecture are mutually exclusive (`compile_error!` if both are enabled).
 - The public driver API (`Bmp280`, `Bmp280Config`, `BMP280_SIGNAL`, ...) is unchanged.
 
-### Migrating from 0.3
-
-| 0.3 | 0.4 |
-|-----|-----|
-| `Hazard3-bmp280 = "0.3"` (ARM, default features) | `Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }` |
-| `features = ["time-riscv", "sync-riscv"]` | `features = ["riscv"]` (default) or keep the explicit features |
-| `time-upstream` / `sync-upstream` | `time-arm` / `sync-arm` (or `arm`) |
-| `hazard3-sync = "0.1"`, `hazard3-time = "0.1"`, `hazard3-time-driver = "0.1"` | `0.3`, `0.5`, `0.3` |
 
 ### Dependencies
 
