@@ -1,8 +1,8 @@
-# Hazard3-bmp280
+# Hasard-bmp280
 
-[![Crates.io](https://img.shields.io/crates/v/Hazard3-bmp280.svg)](https://crates.io/crates/Hazard3-bmp280)
-[![Documentation](https://img.shields.io/docsrs/Hazard3-bmp280/latest.svg)](https://docs.rs/Hazard3-bmp280)
-[![License](https://img.shields.io/crates/l/Hazard3-bmp280.svg)](LICENSE)
+[![Crates.io](https://img.shields.io/crates/v/Hasard-bmp280.svg)](https://crates.io/crates/Hasard-bmp280)
+[![Documentation](https://img.shields.io/docsrs/Hasard-bmp280/latest.svg)](https://docs.rs/Hasard-bmp280)
+[![License](https://img.shields.io/crates/l/Hasard-bmp280.svg)](LICENSE)
 
 Async `no_std` driver for the Bosch BMP280 pressure and temperature sensor.
 
@@ -13,34 +13,34 @@ native async operation, no heap allocation, no `unsafe`, and support for shared 
 
 ## Version 0.4.0 breaking changes
 
-**RISC-V (Hazard3 Async) is now the default backend.** ARM/Cortex-M with Embassy is opt-in.
+**RISC-V (Hasard Async) is now the default backend.** ARM/Cortex-M with Embassy is opt-in.
 
 - The feature names changed: `time-upstream` / `sync-upstream` are now `time-arm` / `sync-arm`.
 - A new `arm` feature enables `time-arm` + `sync-arm`; a new `riscv` feature enables `time-riscv` + `sync-riscv`.
 - `default` is now `["riscv"]` (it used to be the upstream Embassy backend). **ARM users must now pass `default-features = false, features = ["arm"]`.**
-- RISC-V targets use the [Hazard3 Async](https://crates.io/crates/hazard3-time) crates, `hazard3-time` 0.5, `hazard3-time-driver` 0.3 and `hazard3-sync` 0.3, instead of the previous 0.1 versions.
+- RISC-V targets use the [Hasard Async](https://crates.io/crates/hasard-time) crates, `hasard-time` 0.5, `hasard-time-driver` 0.3 and `hasard-sync` 0.3, instead of the previous 0.1 versions.
 - The time and sync backends of each architecture are mutually exclusive (`compile_error!` if both are enabled).
 - The public driver API (`Bmp280`, `Bmp280Config`, `BMP280_SIGNAL`, ...) is unchanged.
 
 
 ### Dependencies
 
-For RISC-V targets (Hazard3 Async, default):
+For RISC-V targets (Hasard Async, default):
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = "0.4"
+Hasard-bmp280 = "0.4"
 embedded-hal-async = "1.0"
-hazard3-sync = "0.3"
-hazard3-time = "0.5"
-hazard3-time-driver = "0.3"
+hasard-sync = "0.3"
+hasard-time = "0.5"
+hasard-time-driver = "0.3"
 ```
 
 For ARM/Cortex-M targets (Embassy):
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }
+Hasard-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }
 embedded-hal-async = "1.0"
 embassy-sync = "0.8"
 embassy-time = "0.5"
@@ -58,20 +58,20 @@ embassy-time = "0.5"
 - Typed error handling with `Bmp280Error<E>`
 - Compatible with `embassy-embedded-hal` shared I2C buses
 - Optional `float` feature for `f32` conversions
-- RISC-V (Hazard3 Async, including RP2350) and ARM/Cortex-M (Embassy) backends
+- RISC-V (Hasard Async, including RP2350) and ARM/Cortex-M (Embassy) backends
 
 ---
 
 ## Installation
 
-### RISC-V / Hazard3 Async (default)
+### RISC-V / Hasard Async (default)
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = "0.4"
-hazard3-sync = "0.3"
-hazard3-time = "0.5"
-hazard3-time-driver = "0.3"
+Hasard-bmp280 = "0.4"
+hasard-sync = "0.3"
+hasard-time = "0.5"
+hasard-time-driver = "0.3"
 embedded-hal-async = "1.0"
 ```
 
@@ -79,7 +79,7 @@ embedded-hal-async = "1.0"
 
 ```toml
 [dependencies]
-Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }
+Hasard-bmp280 = { version = "0.4", default-features = false, features = ["arm"] }
 embassy-sync = "0.8"
 embassy-time = "0.5"
 embedded-hal-async = "1.0"
@@ -88,8 +88,8 @@ embedded-hal-async = "1.0"
 To enable `f32` conversion methods:
 
 ```toml
-Hazard3-bmp280 = { version = "0.4", features = ["float"] }          # RISC-V
-Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm", "float"] }  # ARM
+Hasard-bmp280 = { version = "0.4", features = ["float"] }          # RISC-V
+Hasard-bmp280 = { version = "0.4", default-features = false, features = ["arm", "float"] }  # ARM
 ```
 
 ---
@@ -110,7 +110,7 @@ Hazard3-bmp280 = { version = "0.4", default-features = false, features = ["arm",
 ### Initialization
 
 ```rust
-use Hazard3_bmp280::{Bmp280, Bmp280Address, Bmp280Config, PowerMode};
+use Hasard_bmp280::{Bmp280, Bmp280Address, Bmp280Config, PowerMode};
 
 // Default address
 let mut bmp =
@@ -149,7 +149,7 @@ let press_hpa = data.pressure_hpa(); // f32, for example 1013.25
 ### Custom configuration
 
 ```rust
-use Hazard3_bmp280::{Bmp280Config, OversamplingTemp, OversamplingPress, PowerMode};
+use Hasard_bmp280::{Bmp280Config, OversamplingTemp, OversamplingPress, PowerMode};
 
 let config = Bmp280Config {
     temp_os: OversamplingTemp::X4,
@@ -193,7 +193,7 @@ bmp.set_mode(PowerMode::Normal).await?;
 ### Error handling
 
 ```rust
-use Hazard3_bmp280::Bmp280Error;
+use Hasard_bmp280::Bmp280Error;
 
 match Bmp280::new(i2c, Bmp280Address::Default, Bmp280Config::default()).await {
     Ok(bmp) => {
@@ -224,7 +224,7 @@ match Bmp280::new(i2c, Bmp280Address::Default, Bmp280Config::default()).await {
 `BMP280_SIGNAL` allows the latest measurement to be shared between tasks without explicit shared memory.
 
 ```rust
-use Hazard3_bmp280::signals::BMP280_SIGNAL;
+use Hasard_bmp280::signals::BMP280_SIGNAL;
 
 // Producer task
 BMP280_SIGNAL.signal(data);
@@ -244,7 +244,7 @@ async fn logger_task() {
 ## Project architecture
 
 ```text
-Hazard3-bmp280/
+Hasard-bmp280/
 ├── Cargo.toml
 └── src/
     ├── lib.rs           ← Main driver and public types

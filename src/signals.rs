@@ -14,10 +14,10 @@ compile_error!("Features \"time-riscv\" and \"time-arm\" are mutually exclusive.
 compile_error!("Features \"sync-riscv\" and \"sync-arm\" are mutually exclusive.");
 
 #[cfg(feature = "time-riscv")]
-extern crate hazard3_time;
+extern crate hasard_time;
 
 #[cfg(feature = "time-riscv")]
-use hazard3_time::Timer;
+use hasard_time::Timer;
 
 #[cfg(feature = "time-arm")]
 extern crate embassy_time;
@@ -26,7 +26,7 @@ extern crate embassy_time;
 use embassy_time::Timer;
 
 #[cfg(feature = "sync-riscv")]
-extern crate hazard3_sync as embassy_sync;
+extern crate hasard_sync as embassy_sync;
 
 #[cfg(feature = "sync-arm")]
 extern crate embassy_sync;
